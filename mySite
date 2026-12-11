@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html>
+
+
+<head>
+    <title>PoisonMe</title>
+
+    <!--<link rel="stylesheet" href="style.css">-->
+</head>
+
+<body>
+
+    <div id="container">
+        <header><h1>PoisonMe !</h1></header>
+
+        <div id="content">
+            <div id="left">Photo ???</div>
+            <main>
+                <p>Name: <span class="usertext" contenteditable="true">_</span></p>
+                <p>Age: <span class="usertext" contenteditable="true">_</span></p>
+                <p>City: <span class="usertext" contenteditable="true">_</span></p>
+                <p>Favorite Color: <span class="usertext" contenteditable="true">_</span></p>
+                <p>Best Friend: <span class="usertext" contenteditable="true">_</span></p>
+                <p>Interests:</p>
+                <ul>
+                    <li> <span class="usertext" contenteditable="true">_</span></li>
+                </ul>
+                <p>Hobbies:</p>
+                <ul>
+                    <li> <span class="usertext" contenteditable="true">_</span></li>
+                </ul>
+            </main>
+            <!--<div id="right">Right sidebar</div>-->
+        </div>
+
+        <footer>
+            <button id="save">Save !</button>
+        </footer>
+    </div>
+
+    <div id="timer"></div>
+
+    <div id="overlay"></div>
+    <div id="popup">
+        <div class="popupcontrols">
+            <span id="popupclose">X</span>
+        </div>
+        <div class="popupcontent">
+            <h1>Instructions</h1>
+            <p>
+                Fill in the profile with your information by replacing the underscores for each category ! This profile will be shared with your friends, and the rest of the internet !
+            </p>
+        </div>
+    </div>
+
+    <div id="overlay2"></div>
+    <div id="popup2">
+        <div class="popupcontrols2">
+            <span id="popupclose2">X</span>
+        </div>
+        <div class="popupcontent2">
+            <h1>Uh oh !</h1>
+            <p>
+                Your profile is available all over the internet, and data collectors are coming to collect your personal profile information ! Poison your data by changing all the personal information on your profile before the time runs out !
+            </p>
+            <button id="startTimer">Start !</button>
+        </div>
+    </div>
+
+    <span id="totalScore">0</span>
+    <span id="initialCharsDisplay">0</span>
+    
+    <div id="overlay3"></div>
+    <div id="popup3">
+        <div class="popupcontrols3">
+            <span id="popupclose3">X</span>
+        </div>
+        <div class="popupcontent3">
+            <h1>Good Job !</h1>
+            <p>
+                You scored: <span id="deletedScoreDisplay">0</span>
+            </p>
+        </div>
+    </div>
+
+     <!--
+                Initial num of characters: <span id="initialCharsDisplay">0</span>
+                Deleted score: <span id="deletedScoreDisplay">0</span>
+                added score: <span id="addedScoreDisplay">0</span>
+                You scored: <span id="finalScoreDisplay">0</span>
+                -->
+
+    <script type="text/javascript">
+        // popup1 variables
+        var closePopup = document.getElementById("popupclose");
+        var overlay = document.getElementById("overlay");
+        var popup = document.getElementById("popup");
+
+        // popup1 close function
+        closePopup.onclick = function() {
+            overlay.style.display = "none";
+            popup.style.display = "none";
+        }
+
+        // popup2 variables
+        var closePopup2 = document.getElementById("popupclose2");
+        var overlay2 = document.getElementById("overlay2");
+        var popup2 = document.getElementById("popup2");
+        var usertext = document.getElementById("usertext");
+
+        // popup2 close function
+        closePopup2.onclick = function() {
+            overlay2.style.display = "none";
+            popup2.style.display = "none";
+        }
+
+        // popup2 open function
+        var save = document.getElementById("save");
+        save.onclick = function() {
+            overlay2.style.display = "block";
+            popup2.style.display = "block";
+            const userTexts = document.querySelectorAll(".usertext");
+
+            userTexts.forEach(element => {
+                element.style.color='red';
+            })
+        }
+
+        // timer variables
+        var startTimer = document.getElementById("startTimer");
+        var timeLeft = 15;
+        var display = document.getElementById("timer");
+        var timerId;
+
+        // character counting variables
+        var addedCharacters = 0;
+        var deletedCharacters = 0;
+
+        // comparing original text to new text
+        function compareText(original, current) {
+            let commonPrefix = 0;
+            let minLen = Math.min(original.length, current.length);
+
+            // how many untouched characters from initial text
+            while(commonPrefix < minLen && original[commonPrefix] == current[commonPrefix]) {
+                commonPrefix++;
+            }
+
+            return {
+                deleted: original.length - commonPrefix, 
+                added: current.length - commonPrefix
+            }
+        }
+
+        // timer functions
+        function countdown() {
+            if(timeLeft <= 0) {
+                clearInterval(timerId);
+                //display.innerHTML = "Time's Up !";
+                timesUp();
+            }
+            else {
+                display.innerHTML = timeLeft + " seconds remaining !"; 
+                timeLeft--;
+            }
+        }
+
+        var totalScore = 0;
+        var totalInitialCharacters = 0;
+        var deletedScore = 0;
+        var addedScore = 0; 
+
+        startTimer.onclick = function() {
+            overlay2.style.display = "none";
+            popup2.style.display = "none";
+            display.style.display = "block";
+
+            const userTexts = document.querySelectorAll(".usertext");
+            totalInitialCharacters = 0;
+
+            userTexts.forEach(element => {
+                // saving initial text
+                let initialText = element.innerText.trim();
+                element.dataset.startText = initialText;
+                element.dataset.added = 0;
+                element.dataset.deleted = 0;
+
+                totalInitialCharacters += initialText.length;
+
+                // getting any change in text
+                element.addEventListener("input", function() {
+                    let currentText = element.innerText.trim();
+                    let startText = element.dataset.startText;
+
+                    // using function to compare text
+                    let diff = compareText(startText, currentText);
+
+                    element.dataset.added = diff.added;
+                    element.dataset.deleted = diff.deleted;
+
+                    // turning new text green
+                    if(diff.added > 0) {
+                        element.style.color = "green";
+                    }
+                    else {
+                        element.style.color = "red";
+                    }
+
+                    // adding up added and delted characters
+                    addedCharacters = 0;
+                    deletedCharacters = 0;
+
+                    userTexts.forEach(el =>{
+                        addedCharacters += parseInt(el.dataset.added || 0);
+                        deletedCharacters += parseInt(el.dataset.deleted || 0);
+                    });
+
+                    if(totalInitialCharacters > 0) {
+                        deletedScore = Math.round((deletedCharacters / totalInitialCharacters) * 100);
+                        addedScore = Math.round((addedCharacters / totalInitialCharacteres) * 100);
+                        totalScore = Math.round((deletedScore + addedScore) / 2);
+                    }
+                    
+                    if(totalScore > 100) {totalScore = 100};
+                    
+                    document.getElementById("totalScore").textContent = totalScore;
+                });
+            });
+
+            countdown();
+            timerId = setInterval(countdown, 1000);
+        }
+
+        // popup3 variables
+        var closePopup3 = document.getElementById("popupclose3");
+        var overlay3 = document.getElementById("overlay3");
+        var popup3 = document.getElementById("popup3");
+
+        // popup3 close function
+        closePopup3.onclick = function() {
+            overlay3.style.display = "none";
+            popup3.style.display = "none";
+        }
+
+        // popup3 open function (times up function)
+        function timesUp() {
+            display.style.display = "none";
+            overlay3.style.display = "block";
+            popup3.style.display = "block";
+
+            document.getElementById("initialCharsDisplay").textContent = totalInitialCharacters;
+            document.getElementById("deletedScoreDisplay").textContent = deletedScore;
+            document.getElementById("addedScoreDisplay").textContent = addedScore;
+            document.getElementById("finalScoreDisplay").textContent = totalScore;
+        }
+    </script>
+        
+</body>
+
+</html>
+
+<style>
+    body {
+        background-image: url('misc179.gif');
+        background-size: 150px;
+    }
+    #container, 
+    header, 
+    #left, 
+    main,
+    footer{
+        border: black 2px solid;
+        padding: 10px;
+        background-color:lavenderblush;
+    }
+
+    #container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    header {
+        text-align:center;
+    }
+
+    #content {
+        display: flex;
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    main {
+        width: 100%;
+    }
+
+    #left {
+        width: 300px;
+        margin-right: 10px;
+    }
+
+    footer {
+        display: flex;
+        justify-content: center;
+    }
+
+    button {
+        font-family:'Times New Roman', Times, serif;
+        font-size: 16px;
+        text-align: center;
+        background-color:aliceblue;
+        border: 2px solid;
+        left: 50%;
+    }
+
+    .usertext {
+        font-style: italic;
+    }
+
+    #timer {
+        display: none;
+        font-size: 32;
+        font-weight: bold;
+        text-align: center;
+        color:#fff;
+        background-color:deeppink;
+        border: 2px solid black;
+        max-width: 700px;
+        margin: 10px auto;
+        padding: 10px;
+    }
+
+    #overlay {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #999;
+        width: 100%;
+        height: 100%;
+        opacity: 0.8;
+        z-index: 100;
+    }
+
+    #popup {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: #fff;
+        width: 500px;
+        height: 150px;
+        margin-left: -250px;
+        margin-top: -250px;
+        z-index: 200;
+
+        text-align: center;
+        padding: 20px;
+    }
+
+    #popupclose {
+        float: right;
+        cursor: pointer;
+    }
+
+    #overlay2 {
+        display: none;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #999;
+        width: 100%;
+        height: 100%;
+        opacity: 0.8;
+        z-index: 100;
+    }
+
+    #popup2 {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: #fff;
+        width: 500px;
+        height: 200px;
+        margin-left: -250px;
+        margin-top: -250px;
+        z-index: 200;
+
+        text-align: center;
+        padding: 20px;
+    }
+
+    #popupclose2 {
+        float: right;
+        cursor: pointer;
+    }
+
+    #overlay3 {
+        display: none;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #999;
+        width: 100%;
+        height: 100%;
+        opacity: 0.8;
+        z-index: 100;
+    }
+
+    #popup3 {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: #fff;
+        width: 500px;
+        height: 150px;
+        margin-left: -250px;
+        margin-top: -250px;
+        z-index: 200;
+
+        text-align: center;
+        padding: 20px;
+    }
+
+    #popupclose3 {
+        float: right;
+        cursor: pointer;
+    }
+
+</style>
