@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-
-<html>
-
-
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PoisonMe</title>
-
-    <!--<link rel="stylesheet" href="style.css">-->
+    <!--<link rel="stylesheet" href="css/style.css">-->
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
 </head>
+
 
 <body>
 
@@ -15,23 +15,22 @@
         <header><h1>PoisonMe !</h1></header>
 
         <div id="content">
-            <div id="left">Photo ???</div>
+            <div id="left">Click on the video to take your picture !</div>
             <main>
                 <p>Name: <span class="usertext" contenteditable="true">_</span></p>
                 <p>Age: <span class="usertext" contenteditable="true">_</span></p>
                 <p>City: <span class="usertext" contenteditable="true">_</span></p>
                 <p>Favorite Color: <span class="usertext" contenteditable="true">_</span></p>
                 <p>Best Friend: <span class="usertext" contenteditable="true">_</span></p>
-                <p>Interests:</p>
+                <!--<p>Interests:</p>
                 <ul>
                     <li> <span class="usertext" contenteditable="true">_</span></li>
-                </ul>
+                </ul>-->
                 <p>Hobbies:</p>
                 <ul>
                     <li> <span class="usertext" contenteditable="true">_</span></li>
                 </ul>
             </main>
-            <!--<div id="right">Right sidebar</div>-->
         </div>
 
         <footer>
@@ -62,14 +61,16 @@
         <div class="popupcontent2">
             <h1>Uh oh !</h1>
             <p>
-                Your profile is available all over the internet, and data collectors are coming to collect your personal profile information ! Poison your data by changing all the personal information on your profile before the time runs out !
+                Your profile is available all over the internet, and data collectors are coming to collect your personal profile information ! Poison your data by deleting and rewriting all the personal information on your profile before the time runs out !
             </p>
             <button id="startTimer">Start !</button>
         </div>
     </div>
 
-    <span id="totalScore">0</span>
-    <span id="initialCharsDisplay">0</span>
+    <span id="totalScoreDisplay" style="display: none;">0</span>
+    <span id="initialCharsDisplay" style="display: none">0</span>
+    <span id="deletedScoreDisplay" style="display: none;">0</span>
+    <span id="addedCharsDisplay" style="display: none">0</span>
     
     <div id="overlay3"></div>
     <div id="popup3">
@@ -79,17 +80,10 @@
         <div class="popupcontent3">
             <h1>Good Job !</h1>
             <p>
-                You scored: <span id="deletedScoreDisplay">0</span>
+                You scored: <span id="finalScoreDisplay">0</span> / 100
             </p>
         </div>
     </div>
-
-     <!--
-                Initial num of characters: <span id="initialCharsDisplay">0</span>
-                Deleted score: <span id="deletedScoreDisplay">0</span>
-                added score: <span id="addedScoreDisplay">0</span>
-                You scored: <span id="finalScoreDisplay">0</span>
-                -->
 
     <script type="text/javascript">
         // popup1 variables
@@ -116,8 +110,8 @@
         }
 
         // popup2 open function
-        var save = document.getElementById("save");
-        save.onclick = function() {
+        var saveButton = document.getElementById("save");
+        saveButton.onclick = function() {
             overlay2.style.display = "block";
             popup2.style.display = "block";
             const userTexts = document.querySelectorAll(".usertext");
@@ -157,7 +151,6 @@
         function countdown() {
             if(timeLeft <= 0) {
                 clearInterval(timerId);
-                //display.innerHTML = "Time's Up !";
                 timesUp();
             }
             else {
@@ -218,13 +211,14 @@
 
                     if(totalInitialCharacters > 0) {
                         deletedScore = Math.round((deletedCharacters / totalInitialCharacters) * 100);
-                        addedScore = Math.round((addedCharacters / totalInitialCharacteres) * 100);
+                        addedScore = Math.round((addedCharacters / totalInitialCharacters) * 100);
                         totalScore = Math.round((deletedScore + addedScore) / 2);
+                        console.log(totalScore);
                     }
                     
                     if(totalScore > 100) {totalScore = 100};
                     
-                    document.getElementById("totalScore").textContent = totalScore;
+                    document.getElementById("totalScoreDisplay").textContent = totalScore;
                 });
             });
 
@@ -249,12 +243,14 @@
             overlay3.style.display = "block";
             popup3.style.display = "block";
 
-            document.getElementById("initialCharsDisplay").textContent = totalInitialCharacters;
-            document.getElementById("deletedScoreDisplay").textContent = deletedScore;
-            document.getElementById("addedScoreDisplay").textContent = addedScore;
+            //document.getElementById("initialCharsDisplay").textContent = totalInitialCharacters;
+            //document.getElementById("deletedScoreDisplay").textContent = deletedScore;
+            //document.getElementById("addedScoreDisplay").textContent = addedScore;
             document.getElementById("finalScoreDisplay").textContent = totalScore;
         }
     </script>
+
+    <script src="sketch.js"></script>
         
 </body>
 
@@ -319,7 +315,7 @@
 
     #timer {
         display: none;
-        font-size: 32;
+        font-size: 32px;
         font-weight: bold;
         text-align: center;
         color:#fff;
@@ -428,3 +424,4 @@
     }
 
 </style>
+
