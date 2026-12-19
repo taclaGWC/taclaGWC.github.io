@@ -3,21 +3,16 @@ let img;
 let taken = false;
 let pix = false;
 let pixs = 5;
-let prevPixs;
-let pixelationLevel;
 let prevScore = 0;
 let scoreCounter = 0;
-/*
-let currentSec;
-let secondCounter = 0;
-*/
 
 function setup() {
   let canvas = createCanvas(300, 300);
   canvas.parent('left');
   describe("A webcam that captures a  photo on mouse press, then pixelates on a second mouse press");
   
-  canvas.mouseClicked(capturePhoto);
+  let photoTake = select('#photoButton');
+  photoTake.mouseClicked(capturePhoto);
   
   capture = createCapture(VIDEO, {flipped: true});
   capture.size(640, 480);
