@@ -15,21 +15,28 @@
         <header><h1>PoisonMe !</h1></header>
 
         <div id="content">
-            <div id="left">Click on the video to take your picture !</div>
+            <!--<div id="left">Click on the video to take your picture !</div>-->
+            <div id="left"><button id="photoButton">Take Photo !</button><p></p></div>
+            <!--
             <main>
                 <p>Name: <span class="usertext" contenteditable="true">_</span></p>
                 <p>Age: <span class="usertext" contenteditable="true">_</span></p>
                 <p>City: <span class="usertext" contenteditable="true">_</span></p>
                 <p>Favorite Color: <span class="usertext" contenteditable="true">_</span></p>
                 <p>Best Friend: <span class="usertext" contenteditable="true">_</span></p>
-                <!--<p>Interests:</p>
-                <ul>
-                    <li> <span class="usertext" contenteditable="true">_</span></li>
-                </ul>-->
                 <p>Hobbies:</p>
                 <ul>
                     <li> <span class="usertext" contenteditable="true">_</span></li>
                 </ul>
+            </main>
+            -->
+            <main>
+                <p>Name: <input type="text" class="usertext" value=""></p>
+                <p>Age: <input type="text" class="usertext" value=""></p>
+                <p>City: <input type="text" class="usertext" value=""></p>
+                <p>Favorite Color: <input type="text" class="usertext" value=""></p>
+                <p>Best Friend: <input type="text" class="usertext" value=""></p>
+                <p>Hobbies: <input type="text" class="usertext" value=""></p>
             </main>
         </div>
 
@@ -48,7 +55,7 @@
         <div class="popupcontent">
             <h1>Instructions</h1>
             <p>
-                Fill in the profile with your information by replacing the underscores for each category ! This profile will be shared with your friends, and the rest of the internet !
+                Fill in the profile with your real information ! This profile will be shared with your friends, and the rest of the internet !
             </p>
         </div>
     </div>
@@ -174,7 +181,7 @@
 
             userTexts.forEach(element => {
                 // saving initial text
-                let initialText = element.innerText.trim();
+                let initialText = element.value.trim();
                 element.dataset.startText = initialText;
                 element.dataset.added = 0;
                 element.dataset.deleted = 0;
@@ -183,7 +190,7 @@
 
                 // getting any change in text
                 element.addEventListener("input", function() {
-                    let currentText = element.innerText.trim();
+                    let currentText = element.value.trim();
                     let startText = element.dataset.startText;
 
                     // using function to compare text
@@ -310,6 +317,8 @@
     }
 
     .usertext {
+        font-family:'Times New Roman', Times, serif;
+        font-size: 16px;
         font-style: italic;
     }
 
@@ -421,6 +430,11 @@
     #popupclose3 {
         float: right;
         cursor: pointer;
+    }
+
+    #photoButton {
+        margin: 0 auto;
+        display: block;
     }
 
 </style>
